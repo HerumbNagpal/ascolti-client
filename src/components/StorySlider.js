@@ -7,6 +7,8 @@ import { Mousewheel } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/mousewheel";
 
+import WrappedCard from "./WrappedCard";
+
 const StorySlider = () => {
   const [user, setUser] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -110,13 +112,17 @@ const StorySlider = () => {
       subtitle:
         user.roasts?.[0] ||
         "Your music taste needs therapy."
-    }
+    },
+    {
+      type: "wrapped"
+    },
+    
   ];
 
   return (
     <div
       style={{
-        height: "100vh",
+        minHeight: "100vh",
         width: "100%",
         background: "#000",
         color: "white"
@@ -126,153 +132,152 @@ const StorySlider = () => {
         direction="vertical"
         slidesPerView={1}
         mousewheel={true}
+        onTap={true}
         modules={[Mousewheel]}
         style={{ height: "100vh" }}
         onSlideChange={(swiper) =>
           setActiveIndex(swiper.activeIndex)
         }
         >
-        {slides.map((slide, index) => (
-          <SwiperSlide key={index}>
+        {slides.map((slide, index) => {
+  if (slide.type === "wrapped") {
+    return (
+      <SwiperSlide key={index}>
+        <WrappedCard user={user} />
+      </SwiperSlide>
+    );
+  }
+
+  return (
+    <SwiperSlide key={index}>
+      <div
+        style={{
+          height: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          textAlign: "center",
+          padding: "40px",
+          background: getBackground(slide),
+          boxSizing: "border-box"
+        }}
+      >
+        {/* Progress Bars */}
+        <div
+          style={{
+            position: "absolute",
+            top: "20px",
+            left: "20px",
+            right: "20px",
+            display: "flex",
+            gap: "8px",
+            zIndex: 10
+          }}
+        >
+          {slides.map((_, i) => (
             <div
+              key={i}
               style={{
-                height: "100vh",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                alignItems: "center",
-                textAlign: "center",
-                padding: "40px",
-                background: getBackground(slide),
-                boxSizing: "border-box"
+                flex: 1,
+                height: "4px",
+                borderRadius: "10px",
+                background:
+                  i <= activeIndex
+                    ? "#1DB954"
+                    : "rgba(255,255,255,0.2)",
+                transition: "0.3s"
               }}
-            >
+            />
+          ))}
+        </div>
 
+        {/* Profile */}
+        {slide.image && (
+          <img
+            src={slide.image}
+            alt="Profile"
+            style={{
+              width: "140px",
+              height: "140px",
+              borderRadius: "50%",
+              marginBottom: "30px",
+              objectFit: "cover",
+              border: "4px solid #1DB954"
+            }}
+          />
+        )}
+
+        {/* Title */}
+        <h1
+          style={{
+            fontSize: "48px",
+            fontWeight: "800",
+            marginBottom: "20px"
+          }}
+        >
+          {slide.title}
+        </h1>
+
+        {/* Subtitle */}
+        {slide.subtitle && (
+          <p
+            style={{
+              fontSize: "26px",
+              opacity: 0.9,
+              marginBottom: "20px",
+              maxWidth: "700px"
+            }}
+          >
+            {slide.subtitle}
+          </p>
+        )}
+
+        {/* Tracks */}
+        {slide.tracks && (
+          <div
+            style={{
+              marginTop: "30px",
+              width: "100%",
+              maxWidth: "600px"
+            }}
+          >
+            {slide.tracks.map((track, index) => (
               <div
+                key={index}
                 style={{
-                  position: "absolute",
-                  top: "20px",
-                  left: "20px",
-                  right: "20px",
-                  display: "flex",
-                  gap: "8px",
-                  zIndex: 10
+                  background: "rgba(255,255,255,0.08)",
+                  padding: "18px",
+                  borderRadius: "16px",
+                  marginBottom: "16px",
+                  textAlign: "left"
                 }}
               >
-                {slides.map((_, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      flex: 1,
-                      height: "4px",
-                      borderRadius: "10px",
-                      background:
-                        i <= activeIndex
-                          ? "#1DB954"
-                          : "rgba(255,255,255,0.2)",
-                      transition: "0.3s"
-                    }}
-                  />
-                ))}
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: "22px"
+                  }}
+                >
+                  #{index + 1} {track.song}
+                </h3>
+
+                <p
+                  style={{
+                    margin: "8px 0 0 0",
+                    opacity: 0.75
+                  }}
+                >
+                  {track.artist}
+                </p>
               </div>
-              {/* Profile Image */}
-              {slide.image && (
-                <img
-                  src={slide.image}
-                  alt="Profile"
-                  style={{
-                    width: "140px",
-                    height: "140px",
-                    borderRadius: "50%",
-                    marginBottom: "30px",
-                    objectFit: "cover",
-                    border: "4px solid #1DB954"
-                  }}
-                />
-              )}
-
-              {/* Title */}
-              <h1
-                style={{
-                  fontSize: "48px",
-                  fontWeight: "800",
-                  marginBottom: "20px"
-                }}
-              >
-                {slide.title}
-              </h1>
-
-              {/* Subtitle */}
-              {slide.subtitle && (
-                <p
-                  style={{
-                    fontSize: "26px",
-                    opacity: 0.9,
-                    marginBottom: "20px",
-                    maxWidth: "700px"
-                  }}
-                >
-                  {slide.subtitle}
-                </p>
-              )}
-
-              {/* Stats */}
-              {slide.stats && (
-                <p
-                  style={{
-                    fontSize: "18px",
-                    opacity: 0.7
-                  }}
-                >
-                  {slide.stats}
-                </p>
-              )}
-
-              {/* Top Tracks Card List */}
-              {slide.tracks && (
-                <div
-                  style={{
-                    marginTop: "30px",
-                    width: "100%",
-                    maxWidth: "600px"
-                  }}
-                >
-                  {slide.tracks.map((track, index) => (
-                    <div
-                      key={index}
-                      style={{
-                        background:
-                          "rgba(255,255,255,0.08)",
-                        padding: "18px",
-                        borderRadius: "16px",
-                        marginBottom: "16px",
-                        textAlign: "left"
-                      }}
-                    >
-                      <h3
-                        style={{
-                          margin: 0,
-                          fontSize: "22px"
-                        }}
-                      >
-                        #{index + 1} {track.song}
-                      </h3>
-
-                      <p
-                        style={{
-                          margin: "8px 0 0 0",
-                          opacity: 0.75
-                        }}
-                      >
-                        {track.artist}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </SwiperSlide>
-        ))}
+            ))}
+          </div>
+        )}
+      </div>
+    </SwiperSlide>
+  );
+})}
       </Swiper>
     </div>
   );
