@@ -5,7 +5,6 @@ const AccessDenied = () => {
   const [email, setEmail] = useState("");
 
   const [success, setSuccess] = useState(false);
-  const [name, setName] = useState("");
 
   const handleRequestAccess = async () => {
     if (!name || !email) {
@@ -113,7 +112,7 @@ const AccessDenied = () => {
       </div>
     );
   }
-  
+
   return (
     <div
       style={{
