@@ -4,23 +4,116 @@ const AccessDenied = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
 
-  const handleRequestAccess = () => {
-    const subject =
-      "Ascolti Access Request";
+  const [success, setSuccess] = useState(false);
+  const [name, setName] = useState("");
 
-    const body = `
-Name: ${name}
+  const handleRequestAccess = async () => {
+    if (!name || !email) {
+      alert("Please fill all fields");
+      return;
+    }
 
-Spotify Email: ${email}
+    try {
+      const res = await fetch(
+        "https://ascolti-by-herumb.vercel.app/api/access/request-access",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+          }),
+        }
+      );
 
-Requested access to Ascolti.
-    `;
+      const data = await res.json();
 
-    window.location.href = `mailto:herumbn@gmail.com?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
+      if (data.success) {
+        setSuccess(true);
+      }
+    } catch (error) {
+      console.log(error);
+    }
   };
 
+  if (success) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100vh",
+          background:
+            "linear-gradient(135deg, #191414 0%, #121212 45%, #0B0B0B 100%)",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          color: "white",
+          fontFamily: "Inter, sans-serif",
+        }}
+      >
+        <div
+          style={{
+            textAlign: "center",
+            maxWidth: "500px",
+            padding: "40px",
+          }}
+        >
+          <h1
+            style={{
+              fontSize: "64px",
+              marginBottom: "20px",
+            }}
+          >
+            🎉
+          </h1>
+
+          <h2
+            style={{
+              fontSize: "42px",
+              marginBottom: "18px",
+            }}
+          >
+            Request Submitted
+          </h2>
+
+          <p
+            style={{
+              opacity: 0.7,
+              lineHeight: "1.8",
+              marginBottom: "35px",
+            }}
+          >
+            Your beta access request has been sent
+            successfully.
+            <br />
+            <br />
+            You'll be added soon.
+          </p>
+
+          <button
+            onClick={() =>
+              (window.location.href = "/")
+            }
+            style={{
+              padding: "18px 36px",
+              borderRadius: "14px",
+              border: "none",
+              background: "#1DB954",
+              color: "white",
+              fontWeight: "700",
+              cursor: "pointer",
+              fontSize: "16px",
+            }}
+          >
+            Go Back Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+  
   return (
     <div
       style={{
